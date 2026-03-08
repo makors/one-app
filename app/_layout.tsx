@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 
 export const unstable_settings = {
-  anchor: '(tabs)',
+  anchor: '(setup)',
 };
 
 export default function RootLayout() {
@@ -22,8 +22,7 @@ export default function RootLayout() {
     <ThemeProvider value={DarkTheme}>
       <Stack initialRouteName="(setup)">
         <Stack.Screen name="(setup)" options={{ headerShown: false }} />
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+        <Stack.Screen name="(home)" options={{ headerShown: false }} />
       </Stack>
       <StatusBar style="light" />
     </ThemeProvider>

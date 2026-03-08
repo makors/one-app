@@ -2,7 +2,7 @@ import OneLogo from '@/components/ui/logo';
 import { getPersonalInformation, storePersonalInformation } from '@/lib/PersonalInformationStorage';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { InputAccessoryView, Keyboard, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { InputAccessoryView, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 // this is so confusing, what does it even do? how? hm. (claude)
 function formatDob(raw: string): string {
@@ -26,56 +26,71 @@ export default function SetupScreen() {
             }
         });
     }, []);
-    // Claude handled the layout for this screen--and some debugging of the form inputs.
+    // Claude handled the layout (incl. views) for this screen--and some debugging of the form inputs.
     return (
-        <View style={styles.main_container}>
-            <OneLogo size={0.8} />
-            <View style={styles.container}>
-                <View>
-                    <View style={styles.hero}>
-                        <Text style={styles.heading}>
-                            Personal Information
-                        </Text>
-                        <Text style={styles.subtitle}>
-                            We'll send your name and DOB to dispatchers in case of an emergency.
-                        </Text>
-                    </View>
+        <KeyboardAvoidingView
+            style={styles.keyboardAvoiding}
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}
+        >
+            <ScrollView
+                contentContainerStyle={styles.scrollContent}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+                showsVerticalScrollIndicator={false}
+            >
+                <View style={styles.main_container}>
+                    <OneLogo size={0.8} />
 
-                    <View style={styles.form_container}>
-                        <View style={styles.field}>
-                            <Text style={styles.label}>Name</Text>
-                            <TextInput style={styles.input} placeholder="John Doe" placeholderTextColor="rgba(255, 255, 255, 0.3)" onChangeText={(text) => setName(text)} value={name} />
-                        </View>
-                        <View style={styles.field}>
-                            <Text style={styles.label}>Date of Birth</Text>
-                            <TextInput
-                                style={styles.input}
-                                placeholder="MM/DD/YYYY"
-                                placeholderTextColor="rgba(255, 255, 255, 0.3)"
-                                keyboardType="number-pad"
-                                inputAccessoryViewID={Platform.OS === 'ios' ? dobAccessoryViewId : undefined}
-                                maxLength={10}
-                                value={dob}
-                                onChangeText={(text) => setDob(formatDob(text))}
-                            />
-                        </View>
-                    </View>
-                </View>
+                    <View style={styles.container}>
+                        <View>
+                            <View style={styles.hero}>
+                                <Text style={styles.heading}>
+                                    Personal Information
+                                </Text>
+                                <Text style={styles.subtitle}>
+                                    We'll send your name and DOB to dispatchers in case of an emergency.
+                                </Text>
+                            </View>
 
-                <TouchableOpacity style={[styles.button, (!name || !dob) && styles.disabledButton]} disabled={!name || !dob} onPress={async () => { await storePersonalInformation({ name, dob }); router.push('/(setup)/medical' as any) }}>
-                    <Text style={[styles.buttonText, (!name || !dob) && styles.disabledButtonText]}>{!name || !dob ? 'Complete all fields to continue' : 'Next'}</Text>
-                </TouchableOpacity>
-            </View>
-            {Platform.OS === 'ios' && (
-                <InputAccessoryView nativeID={dobAccessoryViewId}>
-                    <View style={styles.inputAccessory}>
-                        <TouchableOpacity onPress={Keyboard.dismiss} style={styles.doneButton}>
-                            <Text style={styles.doneButtonText}>Done</Text>
+                            <View style={styles.form_container}>
+                                <View style={styles.field}>
+                                    <Text style={styles.label}>Name</Text>
+                                    <TextInput style={styles.input} placeholder="John Doe" placeholderTextColor="rgba(255, 255, 255, 0.3)" onChangeText={(text) => setName(text)} value={name} />
+                                </View>
+                                <View style={styles.field}>
+                                    <Text style={styles.label}>Date of Birth</Text>
+                                    <TextInput
+                                        style={styles.input}
+                                        placeholder="MM/DD/YYYY"
+                                        placeholderTextColor="rgba(255, 255, 255, 0.3)"
+                                        keyboardType="number-pad"
+                                        inputAccessoryViewID={Platform.OS === 'ios' ? dobAccessoryViewId : undefined}
+                                        maxLength={10}
+                                        value={dob}
+                                        onChangeText={(text) => setDob(formatDob(text))}
+                                    />
+                                </View>
+                            </View>
+                        </View>
+
+                        <TouchableOpacity style={[styles.button, (!name || !dob) && styles.disabledButton]} disabled={!name || !dob} onPress={async () => { await storePersonalInformation({ name, dob }); router.push('/(setup)/medical' as any) }}>
+                            <Text style={[styles.buttonText, (!name || !dob) && styles.disabledButtonText]}>{!name || !dob ? 'Complete all fields to continue' : 'Next'}</Text>
                         </TouchableOpacity>
                     </View>
-                </InputAccessoryView>
-            )}
-        </View>
+
+                    {Platform.OS === 'ios' && (
+                        <InputAccessoryView nativeID={dobAccessoryViewId}>
+                            <View style={styles.inputAccessory}>
+                                <TouchableOpacity onPress={Keyboard.dismiss} style={styles.doneButton}>
+                                    <Text style={styles.doneButtonText}>Done</Text>
+                                </TouchableOpacity>
+                            </View>
+                        </InputAccessoryView>
+                    )}
+                </View>
+            </ScrollView>
+        </KeyboardAvoidingView>
     );
 }
 
@@ -85,6 +100,12 @@ const styles = StyleSheet.create({
         backgroundColor: '#0a0a0a',
         paddingHorizontal: 32,
         paddingTop: 180,
+    },
+    keyboardAvoiding: {
+        flex: 1,
+    },
+    scrollContent: {
+        flexGrow: 1,
     },
     container: {
         flex: 1,

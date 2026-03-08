@@ -12,11 +12,11 @@ export default function OneLogo({
   color?: string;
   size?: number;
 }) {
-  const w = 280 * size;
+  const w = 115 * size;
   const h = 72 * size;
 
   return (
-    <Svg viewBox="0 0 280 72" width={w} height={h}>
+    <Svg viewBox="0 0 115 72" width={w} height={h}>
       <Circle
         cx="21"
         cy="34"
